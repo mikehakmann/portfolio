@@ -1,0 +1,53 @@
+---
+import type { Role } from '../data/profile';
+
+interface Props {
+  role: Role;
+}
+
+const { role } = Astro.props;
+---
+
+<li class="role">
+  <p class="period">{role.period}</p>
+  <div>
+    <h3>{role.role}</h3>
+    <p class="org">
+      {role.org}
+      <span class="muted">, {role.meta}</span>
+    </p>
+    <p class="description">{role.description}</p>
+  </div>
+</li>
+
+<style>
+  .role {
+    display: grid;
+    gap: var(--space-2) var(--space-8);
+    padding-block: var(--space-6);
+    border-top: 1px solid var(--line);
+  }
+
+  @media (min-width: 48rem) {
+    .role {
+      grid-template-columns: 12rem 1fr;
+    }
+  }
+
+  .period {
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .org {
+    margin-top: var(--space-1);
+    font-weight: 600;
+  }
+
+  .description {
+    max-width: var(--measure);
+    margin-top: var(--space-2);
+  }
+</style>

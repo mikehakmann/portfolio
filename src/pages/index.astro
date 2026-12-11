@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import ProjectGrid from '../components/ProjectGrid.astro';
+import About from '../components/About.astro';
+import Experience from '../components/Experience.astro';
+import Skills from '../components/Skills.astro';
+import { profile } from '../data/profile';
+import { coverOf, getProjects } from '../lib/content';
+import { ogImageFor } from '../lib/og';
+import { personJsonLd } from '../lib/seo';
+
+const projects = await getProjects();
+const featured = projects.find((p) => p.data.featured) ?? projects[0];
+if (!featured) throw new Error('Add at least one project in src/content/projects');
+
+const cover = coverOf(featured);
+const ogImage = await ogImageFor(cover.src);
+const description = `${profile.headline} in ${profile.location}. Projects in games, AR/VR and learning technology, built with Unity, C# and the web.`;
+---
+
+<BaseLayout
+  title={profile.name}
+  description={description}
+  ogImage={ogImage}
+  ogImageAlt={cover.alt}
+  jsonLd={personJsonLd(profile, Astro.site?.toString() ?? '/')}
+>
+  <Hero featured={featured} />
+  <ProjectGrid projects={projects} />
+  <About />
+  <Experience />
+  <Skills />
+</BaseLayout>

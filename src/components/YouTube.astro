@@ -1,0 +1,105 @@
+---
+import { youtubeEmbedUrl, youtubeThumbnailUrl, youtubeWatchUrl } from '../lib/youtube';
+
+interface Props {
+  id: string;
+  title: string;
+}
+
+const { id, title } = Astro.props;
+---
+
+<figure class="video">
+  <a
+    class="poster"
+    href={youtubeWatchUrl(id)}
+    data-youtube={youtubeEmbedUrl(id)}
+    data-title={title}
+  >
+    <img
+      src={youtubeThumbnailUrl(id)}
+      alt=""
+      width="480"
+      height="360"
+      loading="lazy"
+      decoding="async"
+    />
+    <span class="play">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18">
+        <path d="M5 3l10 6-10 6z" fill="currentColor"></path>
+      </svg>
+      Play video<span class="visually-hidden">: {title}</span>
+    </span>
+  </a>
+  <figcaption>
+    {title} <span class="muted">Loads from YouTube when you press play.</span>
+  </figcaption>
+</figure>
+
+<script>
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-youtube]')) {
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      const iframe = document.createElement('iframe');
+      iframe.src = link.dataset['youtube'] ?? '';
+      iframe.title = link.dataset['title'] ?? 'YouTube video';
+      iframe.allow =
+        'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+      iframe.allowFullscreen = true;
+      iframe.className = 'frame';
+      link.replaceWith(iframe);
+      iframe.focus();
+    });
+  }
+</script>
+
+<style>
+  .video {
+    margin: 0;
+  }
+
+  .poster,
+  .video :global(.frame) {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--ink);
+  }
+
+  .poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.85;
+  }
+
+  .play {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 48px;
+    padding: 0 var(--space-6);
+    border-radius: 999px;
+    background: var(--marker);
+    color: var(--ink);
+    font-weight: 700;
+    transition: scale 150ms var(--ease-out);
+  }
+
+  .poster:hover .play {
+    scale: 1.05;
+  }
+
+  figcaption {
+    margin-top: var(--space-3);
+    font-size: var(--step--1);
+  }
+</style>

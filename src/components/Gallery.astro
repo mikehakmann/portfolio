@@ -1,0 +1,258 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  images: { src: ImageMetadata; alt: string }[];
+  title: string;
+}
+
+const { images, title } = Astro.props;
+// Full-size versions for the viewer. Also the link target when JavaScript is off.
+const full = await Promise.all(
+  images.map((img) =>
+    getImage({ src: img.src, width: Math.min(img.src.width, 1600), format: 'webp' }),
+  ),
+);
+const [first, ...rest] = images;
+---
+
+{first && (
+  <div class="gallery" data-gallery>
+    <a
+      class="lead reticle"
+      href={full[0]?.src}
+      data-index="0"
+      aria-label={`View image 1 of ${images.length}: ${first.alt}`}
+    >
+      <Image
+        src={first.src}
+        alt={first.alt}
+        widths={[480, 800, 1200]}
+        sizes="(min-width: 74rem) 72rem, 100vw"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </a>
+    <p class="caption">{first.alt}</p>
+
+    {rest.length > 0 && (
+      <ul class="thumbs" role="list">
+        {rest.map((img, i) => (
+          <li>
+            <a
+              href={full[i + 1]?.src}
+              data-index={i + 1}
+              aria-label={`View image ${i + 2} of ${images.length}: ${img.alt}`}
+            >
+              <Image
+                src={img.src}
+                alt=""
+                widths={[240, 400]}
+                sizes="(min-width: 48rem) 14rem, 45vw"
+              />
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    <dialog class="viewer" aria-label={`${title} images`} data-viewer>
+      <div class="viewer-body">
+        <img src={full[0]?.src} alt={first.alt} data-viewer-img />
+        <p class="viewer-caption" data-viewer-caption aria-live="polite">
+          {first.alt}
+        </p>
+        <div class="viewer-controls">
+          <button type="button" class="button" data-prev>
+            Previous
+          </button>
+          <span class="viewer-count" data-viewer-count>
+            1 / {images.length}
+          </span>
+          <button type="button" class="button" data-next>
+            Next
+          </button>
+          <button type="button" class="button button--solid" data-close>
+            Close
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <script
+      type="application/json"
+      data-gallery-items
+      set:html={JSON.stringify(images.map((img, i) => ({ src: full[i]?.src, alt: img.alt })))}
+    />
+  </div>
+)}
+
+<script>
+  interface Item {
+    src: string;
+    alt: string;
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-gallery]')) {
+    const items = JSON.parse(
+      root.querySelector('[data-gallery-items]')?.textContent ?? '[]',
+    ) as Item[];
+    const dialog = root.querySelector<HTMLDialogElement>('[data-viewer]');
+    const img = root.querySelector<HTMLImageElement>('[data-viewer-img]');
+    const caption = root.querySelector<HTMLElement>('[data-viewer-caption]');
+    const count = root.querySelector<HTMLElement>('[data-viewer-count]');
+    if (!dialog || !img || !caption || !count || items.length === 0) continue;
+
+    let index = 0;
+    let opener: HTMLElement | null = null;
+
+    const show = (i: number) => {
+      index = (i + items.length) % items.length;
+      const item = items[index];
+      if (!item) return;
+      img.src = item.src;
+      img.alt = item.alt;
+      caption.textContent = item.alt;
+      count.textContent = `${index + 1} / ${items.length}`;
+    };
+
+    for (const link of root.querySelectorAll<HTMLAnchorElement>('a[data-index]')) {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        opener = link;
+        show(Number(link.dataset['index']));
+        dialog.showModal();
+      });
+    }
+
+    const hasMany = items.length > 1;
+    for (const el of root.querySelectorAll<HTMLElement>(
+      '[data-prev], [data-next], [data-viewer-count]',
+    )) {
+      el.hidden = !hasMany;
+    }
+
+    root.querySelector('[data-prev]')?.addEventListener('click', () => show(index - 1));
+    root.querySelector('[data-next]')?.addEventListener('click', () => show(index + 1));
+    root.querySelector('[data-close]')?.addEventListener('click', () => dialog.close());
+
+    dialog.addEventListener('keydown', (event) => {
+      if (!hasMany) return;
+      if (event.key === 'ArrowRight') show(index + 1);
+      if (event.key === 'ArrowLeft') show(index - 1);
+    });
+
+    // Clicking the dark backdrop (the dialog element itself) closes it.
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+
+    dialog.addEventListener('close', () => opener?.focus());
+  }
+</script>
+
+<style>
+  .lead {
+    display: block;
+    border-radius: var(--radius);
+    cursor: zoom-in;
+  }
+
+  .lead :global(img) {
+    width: 100%;
+    max-height: 75vh;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+
+  .caption {
+    margin-top: var(--space-4);
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+
+  .thumbs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(10rem, 45%), 1fr));
+    gap: var(--space-4);
+    margin: var(--space-8) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .thumbs a {
+    display: block;
+    border-radius: var(--radius);
+    cursor: zoom-in;
+  }
+
+  .thumbs :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: var(--radius);
+    transition: opacity 150ms ease;
+  }
+
+  .thumbs a:hover :global(img) {
+    opacity: 0.85;
+  }
+
+  .viewer {
+    width: min(100% - 2rem, 80rem);
+    max-height: calc(100dvh - 2rem);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .viewer::backdrop {
+    background: rgb(16 34 45 / 0.85);
+  }
+
+  .viewer-body {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+
+  .viewer-body img {
+    width: 100%;
+    max-height: calc(100dvh - 12rem);
+    object-fit: contain;
+  }
+
+  .viewer-caption {
+    font-size: var(--step--1);
+  }
+
+  .viewer-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .viewer-controls .button {
+    border-color: var(--paper);
+    color: var(--paper);
+  }
+
+  .viewer-controls .button--solid {
+    margin-left: auto;
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .viewer-count {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .viewer :focus-visible {
+    outline-color: var(--marker);
+    box-shadow: none;
+  }
+</style>

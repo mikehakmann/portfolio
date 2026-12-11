@@ -1,0 +1,101 @@
+---
+import { profile } from '../data/profile';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer" id="contact">
+  <div class="page">
+    <h2>Let’s talk</h2>
+    <p class="lede">
+      Email is the quickest way to reach me. You can also find me on GitHub and LinkedIn.
+    </p>
+    <a class="email" href={`mailto:${profile.email}`}>
+      {profile.email}
+    </a>
+
+    <ul class="links">
+      {profile.links.map((link) => (
+        <li>
+          <a href={link.url} rel="me noopener" target="_blank">
+            {link.label}
+            <span class="visually-hidden"> (opens in a new tab)</span>
+          </a>
+        </li>
+      ))}
+      {profile.cv && (
+        <li>
+          <a href={profile.cv} download>
+            Download CV (PDF)
+          </a>
+        </li>
+      )}
+    </ul>
+
+    <p class="fineprint">
+      {`© ${year} ${profile.name}. Based in ${profile.location}. Built with Astro and hosted on Render. `}
+      <a href="https://github.com/mikehakmann/portfolio">View the source code</a>.
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--space-24);
+    padding-block: var(--space-16) var(--space-8);
+    background: var(--deep);
+    color: var(--paper);
+  }
+
+  h2 {
+    font-size: var(--step-4);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+  }
+
+  .lede {
+    max-width: 46ch;
+    margin-top: var(--space-4);
+    color: #c9d7df;
+  }
+
+  .email {
+    display: inline-block;
+    margin-top: var(--space-8);
+    font-size: var(--step-2);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-decoration-color: var(--marker);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.25em;
+    overflow-wrap: anywhere;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    margin: var(--space-8) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 650;
+  }
+
+  .fineprint {
+    margin-top: var(--space-16);
+    padding-top: var(--space-6);
+    border-top: 1px solid rgb(238 242 244 / 0.2);
+    font-size: var(--step--1);
+    color: #c9d7df;
+  }
+
+  .site-footer :focus-visible {
+    outline-color: var(--marker);
+    box-shadow: none;
+  }
+</style>

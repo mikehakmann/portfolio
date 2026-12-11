@@ -1,0 +1,119 @@
+---
+import { Image } from 'astro:assets';
+import { categoryKey } from '../lib/categories';
+import { coverOf, type Project } from '../lib/content';
+
+interface Props {
+  project: Project;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { project, headingLevel: Heading = 'h3' } = Astro.props;
+const { title, summary, category, year, tools } = project.data;
+const cover = coverOf(project);
+const facts = [year, ...tools.slice(0, 3)].filter(Boolean).join(', ');
+---
+
+<li class="card" data-category={categoryKey(category)}>
+  <div class="media reticle">
+    <Image
+      src={cover.src}
+      alt=""
+      widths={[360, 540, 720]}
+      sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 100vw"
+    />
+  </div>
+  <p class="category">{category}</p>
+  <Heading class="title">
+    <a href={`/work/${project.id}/`}>{title}</a>
+  </Heading>
+  <p class="summary">{summary}</p>
+  {facts && <p class="facts">{facts}</p>}
+</li>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .media {
+    order: -1;
+    margin-bottom: var(--space-4);
+  }
+
+  .media :global(img) {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: var(--radius);
+    background: var(--line);
+  }
+
+  /* Corners only appear when the card is pointed at or focused. */
+  .media::before,
+  .media::after {
+    opacity: 0;
+    inset: -2px;
+    transition:
+      opacity 160ms ease,
+      inset 220ms var(--ease-out);
+  }
+
+  .card:hover .media::before,
+  .card:hover .media::after,
+  .card:focus-within .media::before,
+  .card:focus-within .media::after {
+    opacity: 1;
+    inset: -8px;
+  }
+
+  .category {
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .title {
+    margin-top: var(--space-1);
+  }
+
+  /* The whole card is clickable through the title link. */
+  .title a {
+    text-decoration: none;
+  }
+
+  .title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Draw the focus ring around the whole card rather than just the title. */
+  .title a:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .card:has(.title a:focus-visible) {
+    outline: 3px solid var(--deep);
+    outline-offset: 12px;
+    border-radius: 2px;
+  }
+
+  .card:hover .title a {
+    text-decoration: underline;
+  }
+
+  .summary {
+    margin-top: var(--space-2);
+    color: var(--ink);
+  }
+
+  .facts {
+    margin-top: var(--space-3);
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+</style>

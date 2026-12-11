@@ -1,0 +1,53 @@
+---
+import RoleItem from './RoleItem.astro';
+import { profile } from '../data/profile';
+---
+
+<section class="section page" id="experience" aria-labelledby="experience-title">
+  <h2 id="experience-title">Experience</h2>
+
+  <ol class="timeline">
+    {profile.experience.map((role) => (
+      <RoleItem role={role} />
+    ))}
+  </ol>
+
+  {profile.earlierExperience.length > 0 && (
+    <details class="earlier">
+      <summary>Earlier experience</summary>
+      <ol class="timeline">
+        {profile.earlierExperience.map((role) => (
+          <RoleItem role={role} />
+        ))}
+      </ol>
+    </details>
+  )}
+</section>
+
+<style>
+  h2 {
+    margin-bottom: var(--space-8);
+  }
+
+  .timeline {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .earlier {
+    margin-top: var(--space-6);
+  }
+
+  summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  .earlier .timeline {
+    margin-top: var(--space-4);
+  }
+</style>

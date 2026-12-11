@@ -1,0 +1,150 @@
+---
+import { Image } from 'astro:assets';
+import { profile } from '../data/profile';
+import { coverOf, type Project } from '../lib/content';
+
+interface Props {
+  featured: Project;
+}
+
+const { featured } = Astro.props;
+const cover = coverOf(featured);
+---
+
+<section class="hero page" aria-labelledby="hero-title">
+  <div class="intro">
+    <p class="role">
+      {profile.headline}, {profile.location}
+    </p>
+    <h1 id="hero-title">{profile.name}</h1>
+    <p class="lede">{profile.intro}</p>
+    <div class="actions">
+      <a class="button button--solid" href="#work">
+        See my projects
+      </a>
+      {profile.links.map((link) => (
+        <a class="button" href={link.url} rel="me noopener" target="_blank">
+          {link.label}
+          <span class="visually-hidden"> (opens in a new tab)</span>
+        </a>
+      ))}
+    </div>
+  </div>
+
+  <figure class="featured">
+    <a class="frame reticle" href={`/work/${featured.id}/`}>
+      <Image
+        src={cover.src}
+        alt={cover.alt}
+        widths={[480, 720, 960, 1280]}
+        sizes="(min-width: 64rem) 40rem, 100vw"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </a>
+    <figcaption>
+      <span class="muted">Featured project</span>
+      <a href={`/work/${featured.id}/`}>{featured.data.title}</a>
+      <span class="muted">{featured.data.summary}</span>
+    </figcaption>
+  </figure>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    gap: var(--space-12);
+    padding-block: var(--space-16) var(--space-8);
+    align-items: center;
+  }
+
+  @media (min-width: 64rem) {
+    .hero {
+      grid-template-columns: 5fr 6fr;
+      padding-block: var(--space-24) var(--space-12);
+    }
+  }
+
+  .role {
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  h1 {
+    margin-top: var(--space-3);
+    font-size: var(--step-4);
+    font-weight: 820;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+  }
+
+  .lede {
+    max-width: 38ch;
+    margin-top: var(--space-6);
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-8);
+  }
+
+  .featured {
+    margin: 0;
+    padding: var(--space-3);
+  }
+
+  .frame {
+    display: block;
+    border-radius: var(--radius);
+  }
+
+  .frame :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+
+  /* The one orchestrated motion on the page: the tracking frame locks on. */
+  @media (prefers-reduced-motion: no-preference) {
+    .frame::before,
+    .frame::after {
+      animation: lock-on 900ms var(--ease-out) 250ms both;
+    }
+  }
+
+  @keyframes lock-on {
+    from {
+      inset: -34px;
+      opacity: 0;
+    }
+    60% {
+      opacity: 1;
+    }
+    to {
+      inset: -10px;
+      opacity: 1;
+    }
+  }
+
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    margin-top: var(--space-6);
+    font-size: var(--step--1);
+  }
+
+  figcaption a {
+    font-weight: 700;
+    font-size: var(--step-0);
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+</style>

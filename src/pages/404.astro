@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { coverOf, getProjects } from '../lib/content';
+import { ogImageFor } from '../lib/og';
+
+const projects = await getProjects();
+const first = projects[0];
+if (!first) throw new Error('No projects');
+const cover = coverOf(first);
+---
+
+<BaseLayout
+  title="Page not found"
+  description="This page doesn’t exist."
+  ogImage={await ogImageFor(cover.src)}
+  ogImageAlt={cover.alt}
+>
+  <section class="page notfound">
+    <h1>This page doesn’t exist</h1>
+    <p>The link may be old, or the address may have a typo.</p>
+    <p>
+      <a class="button button--solid" href="/">
+        Go to the home page
+      </a>
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  .notfound {
+    padding-block: var(--space-24);
+  }
+
+  h1 {
+    font-size: var(--step-4);
+    font-weight: 820;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  p {
+    margin-top: var(--space-6);
+  }
+</style>

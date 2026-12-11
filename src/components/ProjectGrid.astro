@@ -1,0 +1,158 @@
+---
+import ProjectCard from './ProjectCard.astro';
+import { CATEGORIES, categoryKey } from '../lib/categories';
+import { countByCategory } from '../lib/projects';
+import { resultLabel } from '../lib/filter';
+import type { Project } from '../lib/content';
+
+interface Props {
+  projects: Project[];
+}
+
+const { projects } = Astro.props;
+const counts = countByCategory(projects, CATEGORIES);
+const filters = [
+  { key: 'all', label: 'All', count: projects.length },
+  ...CATEGORIES.filter((c) => (counts.get(c) ?? 0) > 0).map((c) => ({
+    key: categoryKey(c),
+    label: c,
+    count: counts.get(c) ?? 0,
+  })),
+];
+---
+
+<section class="section page" id="work" aria-labelledby="work-title" data-project-filter>
+  <div class="section-head">
+    <h2 id="work-title">Projects</h2>
+    <p class="muted" role="status" data-filter-status>
+      {resultLabel(projects.length)}
+    </p>
+  </div>
+
+  <div
+    class="filters"
+    role="group"
+    aria-label="Filter projects by category"
+    data-filter-buttons
+    hidden
+  >
+    {filters.map((f) => (
+      <button
+        type="button"
+        class="chip"
+        aria-pressed={f.key === 'all' ? 'true' : 'false'}
+        data-filter={f.key}
+      >
+        {f.label}
+        <span class="count" aria-hidden="true">
+          {f.count}
+        </span>
+      </button>
+    ))}
+  </div>
+
+  <ul class="grid" role="list">
+    {projects.map((project) => (
+      <ProjectCard project={project} />
+    ))}
+  </ul>
+</section>
+
+<script>
+  import { ALL, matches, readFilter, resultLabel, writeFilter } from '../lib/filter';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-project-filter]')) {
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-category]')];
+    const status = root.querySelector<HTMLElement>('[data-filter-status]');
+    const allowed = buttons.map((b) => b.dataset['filter'] ?? ALL);
+
+    const apply = (value: string) => {
+      let shown = 0;
+      for (const card of cards) {
+        const visible = matches(card.dataset['category'] ?? '', value);
+        card.hidden = !visible;
+        if (visible) shown += 1;
+      }
+      for (const button of buttons) {
+        button.setAttribute('aria-pressed', String(button.dataset['filter'] === value));
+      }
+      if (status) status.textContent = resultLabel(shown);
+    };
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        const value = button.dataset['filter'] ?? ALL;
+        apply(value);
+        history.replaceState(null, '', writeFilter(location.href, value));
+      });
+    }
+
+    root.querySelector<HTMLElement>('[data-filter-buttons]')?.removeAttribute('hidden');
+    apply(readFilter(location.search, allowed));
+  }
+</script>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-12);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--step--1);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .chip:hover {
+    border-color: var(--deep);
+  }
+
+  .chip[aria-pressed='true'] {
+    background: var(--deep);
+    border-color: var(--deep);
+    color: var(--paper);
+  }
+
+  .count {
+    font-variant-numeric: tabular-nums;
+    opacity: 0.75;
+  }
+
+  .grid {
+    display: grid;
+    gap: var(--space-16) var(--space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 40rem) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .grid > :global([hidden]) {
+    display: none;
+  }
+</style>

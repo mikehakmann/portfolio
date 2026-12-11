@@ -1,0 +1,97 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../assets/portrait.webp';
+import { profile } from '../data/profile';
+---
+
+<section class="section page about" id="about" aria-labelledby="about-title">
+  <div class="photo">
+    <Image
+      src={portrait}
+      alt={`Portrait of ${profile.name}`}
+      widths={[320, 480, 640]}
+      sizes="(min-width: 48rem) 20rem, 60vw"
+    />
+  </div>
+  <div class="text">
+    <h2 id="about-title">About me</h2>
+    {profile.about.map((paragraph) => (
+      <p>{paragraph}</p>
+    ))}
+
+    <h3>Education</h3>
+    <dl class="education">
+      {profile.education.map((e) => (
+        <div>
+          <dt>{e.degree}</dt>
+          <dd class="muted">{e.status}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<style>
+  .about {
+    display: grid;
+    gap: var(--space-12);
+    align-items: start;
+  }
+
+  @media (min-width: 48rem) {
+    .about {
+      grid-template-columns: minmax(14rem, 20rem) 1fr;
+      gap: var(--space-16);
+    }
+  }
+
+  .photo {
+    max-width: 20rem;
+  }
+
+  .photo :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+
+  .text {
+    max-width: var(--measure);
+  }
+
+  .text > p {
+    margin-top: var(--space-4);
+    font-size: var(--step-1);
+    line-height: 1.55;
+  }
+
+  .text > h2 + p {
+    margin-top: var(--space-6);
+  }
+
+  h3 {
+    margin-top: var(--space-12);
+  }
+
+  .education {
+    margin: var(--space-4) 0 0;
+  }
+
+  .education div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-4);
+    padding-block: var(--space-3);
+    border-top: 1px solid var(--line);
+  }
+
+  dt {
+    font-weight: 650;
+  }
+
+  dd {
+    margin: 0;
+  }
+</style>

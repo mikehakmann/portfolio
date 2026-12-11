@@ -1,0 +1,68 @@
+---
+import { profile } from '../data/profile';
+---
+
+<section class="section page" id="skills" aria-labelledby="skills-title">
+  <h2 id="skills-title">What I work with</h2>
+  <dl class="skills">
+    {profile.skills.map((group) => (
+      <div>
+        <dt>{group.title}</dt>
+        <dd>
+          <ul role="list">
+            {group.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </dd>
+      </div>
+    ))}
+  </dl>
+</section>
+
+<style>
+  h2 {
+    margin-bottom: var(--space-8);
+  }
+
+  .skills {
+    display: grid;
+    gap: var(--space-8);
+    margin: 0;
+  }
+
+  @media (min-width: 40rem) {
+    .skills {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .skills {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .skills div {
+    padding-top: var(--space-4);
+    border-top: 2px solid var(--deep);
+  }
+
+  dt {
+    font-weight: 700;
+  }
+
+  dd {
+    margin: var(--space-3) 0 0;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li + li {
+    margin-top: var(--space-1);
+  }
+</style>
